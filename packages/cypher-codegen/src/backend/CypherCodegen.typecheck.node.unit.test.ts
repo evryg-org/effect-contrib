@@ -40,6 +40,10 @@ const options = compilerOptions()
 // generated module and are identical for every test. Parsing them is most of a
 // type check's cost, so each is parsed once per test file and shared by every
 // program built here; only the generated source is parsed anew.
+//
+// The map is keyed by file name alone, which holds only because every program
+// uses the same `options`: a file is parsed and bound under the options of the
+// first program that reads it. A check under different options needs its own map.
 const sharedSourceFiles = new Map<string, ts.SourceFile | undefined>()
 
 const typeCheck = (source: string): ReadonlyArray<string> => {
