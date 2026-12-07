@@ -33,14 +33,31 @@ const compilerOptions = (): ts.CompilerOptions => {
   }
 }
 
+const options = compilerOptions()
+
+// Importing `effect` and `@evryg/effect-neo4j` pulls in the lib files, effect's
+// whole declaration barrel and neo4j-driver's types: ~500 files that dwarf the
+// generated module and are identical for every test. Parsing them is most of a
+// type check's cost, so each is parsed once per test file and shared by every
+// program built here; only the generated source is parsed anew.
+//
+// The map is keyed by file name alone, which holds only because every program
+// uses the same `options`: a file is parsed and bound under the options of the
+// first program that reads it. A check under different options needs its own map.
+const sharedSourceFiles = new Map<string, ts.SourceFile | undefined>()
+
 const typeCheck = (source: string): ReadonlyArray<string> => {
-  const options = compilerOptions()
   const host = ts.createCompilerHost(options, true)
   const getSourceFile = host.getSourceFile.bind(host)
-  host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) =>
-    path.resolve(fileName) === virtualPath
-      ? ts.createSourceFile(fileName, source, languageVersion, true)
-      : getSourceFile(fileName, languageVersion, onError, shouldCreate)
+  host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
+    if (path.resolve(fileName) === virtualPath) {
+      return ts.createSourceFile(fileName, source, languageVersion, true)
+    }
+    if (!sharedSourceFiles.has(fileName)) {
+      sharedSourceFiles.set(fileName, getSourceFile(fileName, languageVersion, onError, shouldCreate))
+    }
+    return sharedSourceFiles.get(fileName)
+  }
 
   const program = ts.createProgram([virtualPath], options, host)
   const sourceFile = program.getSourceFile(virtualPath)!
