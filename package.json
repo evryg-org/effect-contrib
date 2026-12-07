@@ -21,8 +21,6 @@
     "lint": "eslint \"**/{src,test,examples,scripts,dtslint}/**/*.{ts,mjs}\"",
     "lint-fix": "pnpm lint --fix",
     "docgen": "pnpm --recursive --parallel exec docgen && node scripts/docs.mjs",
-    "dtslint": "pnpm --recursive --parallel run dtslint",
-    "dtslint-clean": "dtslint --installAll",
     "changeset-version": "changeset version",
     "changeset-publish": "pnpm codemod && pnpm lint-fix && pnpm codegen && pnpm build && TEST_DIST= pnpm vitest --run unit && changeset publish"
   },
@@ -48,7 +46,6 @@
     "@changesets/cli": "^2.29.8",
     "@effect/build-utils": "^0.8.9",
     "@effect/docgen": "^0.4.4",
-    "@effect/dtslint": "^0.1.1",
     "@effect/eslint-plugin": "^0.3.2",
     "@effect/language-service": "^0.86.2",
     "@effect/vitest": "4.1.4",
